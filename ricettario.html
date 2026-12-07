@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Il mio ricettario</title>
+<style>
+:root{--bg:#f7f5f1;--card:#fff;--ink:#23201d;--mut:#7b756d;--line:#e8e3db;--acc:#9a4f2e;--acc2:#f3e8e1;--ok:#3f6b4f;--rad:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+#app{max-width:680px;margin:0 auto;min-height:100vh;padding-bottom:96px}
+main{padding:0 16px}
+h1,h2,h3{margin:0;font-family:Georgia,"Times New Roman",serif;font-weight:600;letter-spacing:-.01em}
+h2{font-size:20px;margin:22px 0 10px}h3{font-size:17px}
+.top{position:sticky;top:0;z-index:20;background:rgba(247,245,241,.94);backdrop-filter:blur(8px);display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.top h1{font-size:21px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{border:0;background:none;padding:8px;border-radius:10px;color:var(--ink);cursor:pointer;font-size:15px}
+.ib:active{background:var(--line)}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;border-radius:12px;font:inherit;font-size:14.5px;cursor:pointer}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.btn.d{color:#a33;border-color:#e6c9c9}
+.btn.s{padding:6px 10px;font-size:13px}
+.btn.big{width:100%;padding:14px;font-size:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(3,1fr)}}
+.rc{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);overflow:hidden;cursor:pointer;position:relative}
+.rc .ph{aspect-ratio:4/3}
+.rc .b{padding:9px 11px}.rc .t{font-weight:600;font-size:14.5px;line-height:1.25}
+.sm{font-size:12.5px;color:var(--mut)}
+.ph{background:linear-gradient(135deg,#efe9e1,#e4dccf);display:flex;align-items:center;justify-content:center;color:#b3a898;background-size:cover;background-position:center;width:100%}
+.heart{position:absolute;top:7px;right:7px;background:rgba(255,255,255,.9);border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:0;cursor:pointer;font-size:16px;color:var(--acc)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
+.chip{white-space:nowrap;border:1px solid var(--line);background:var(--card);padding:6px 12px;border-radius:99px;font-size:13.5px;cursor:pointer}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tag{display:inline-block;background:var(--acc2);color:var(--acc);font-size:12px;padding:2px 9px;border-radius:99px;margin:0 4px 4px 0}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink)}
+textarea{resize:vertical;min-height:70px;white-space:pre-wrap}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc2);border-color:var(--acc)}
+label.l{display:block;font-size:12.5px;color:var(--mut);margin:10px 0 4px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.search{position:relative;margin:14px 0}.search input{padding-left:40px;border-radius:14px}
+.search svg{position:absolute;left:12px;top:12px;color:var(--mut)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:14px;cursor:pointer}
+.stat b{font:600 30px Georgia,serif;display:block}
+nav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+nav div{max-width:680px;margin:0 auto;display:flex}
+nav button{flex:1;border:0;background:none;padding:9px 0 8px;font-size:11px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+nav button.on{color:var(--acc);font-weight:600}
+.hero{aspect-ratio:16/10;border-radius:var(--rad);overflow:hidden;margin-top:14px}
+.step{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.step:last-child{border:0}
+.num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600}
+.pre{white-space:pre-wrap}
+.ing{display:flex;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.ing b{min-width:82px;flex:none;font-variant-numeric:tabular-nums}
+.sub{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.thumbs img{width:84px;height:84px;object-fit:cover;border-radius:10px;cursor:pointer;border:1px solid var(--line)}
+.fab{position:fixed;right:max(16px,calc(50% - 324px));bottom:84px;z-index:25;background:var(--acc);color:#fff;border:0;border-radius:99px;padding:14px 20px;font:600 15px inherit;box-shadow:0 6px 20px rgba(154,79,46,.35);cursor:pointer}
+.ov{position:fixed;inset:0;background:rgba(20,15,10,.55);z-index:60;display:flex;align-items:center;justify-content:center;padding:20px}
+.ov .box{background:#fff;border-radius:18px;padding:20px;max-width:380px;width:100%}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;z-index:70;font-size:14px;max-width:90%}
+.warn{background:#fff4e0;border:1px solid #f0d9a8;border-radius:12px;padding:10px 12px;font-size:13.5px;margin:12px 0}
+.tbl{overflow-x:auto}.tbl table{border-collapse:collapse;font-size:13.5px;min-width:100%}
+.tbl td,.tbl th{border:1px solid var(--line);padding:7px 9px;vertical-align:top;text-align:left;min-width:120px}
+.tbl th{background:var(--bg)}
+.empty{text-align:center;color:var(--mut);padding:34px 10px}
+.stars{color:var(--acc);letter-spacing:1px}
+#print{display:none}
+@media print{#app,nav,.fab,.toast,.ov{display:none!important}#print{display:block;padding:10px;color:#000;font:14px/1.45 Georgia,serif}#print img{max-width:100%;max-height:300px;border-radius:8px}#print h1{font-size:28px}#print .step{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="print"></div>
+<div id="layer"></div>
+<script>
+/* ===== Utilità ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>new Date().toISOString().slice(0,10);
+const fd=d=>d?new Date(d+(d.length==10?'T12:00':'')).toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'}):'';
+const getP=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
+const setP=(o,p,v)=>{const k=p.split('.');let a=o;for(let i=0;i<k.length-1;i++)a=a[k[i]];a[k[k.length-1]]=v};
+const mins=m=>{m=parseInt(m);if(!m)return'';const h=Math.floor(m/60),r=m%60;return(h?h+' h ':'')+(r?r+' min':'')};
+function parseQty(s){s=String(s??'').trim().replace(',','.');if(!s)return NaN;let m=s.match(/^(\d+)\s+(\d+)\/(\d+)$/);if(m)return +m[1]+m[2]/m[3];m=s.match(/^(\d+)\/(\d+)$/);if(m)return m[1]/m[2];return /^\d*\.?\d+$/.test(s)?parseFloat(s):NaN}
+const fmtQ=n=>(Math.round(n*100)/100).toString().replace('.',',');
+const CATS=['Pizza','Pane','Dolci','Primi','Secondi','Antipasti','Contorni','Lievitati','Conserve','Salse','Zuppe','Altro'];
+const UNITS=['g','kg','ml','l','cucchiaini','cucchiai','pezzi','bustine','spicchi','pizzico','q.b.'];
+const TAGS=['Tecniche','Temperature','Lievitazione','Impasti','Errori da evitare','Marche','Trucchi','Altro'];
+const ico={
+ home:'<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>',
+ book:'<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v17H6a2 2 0 00-2 2zM4 19V5M8 7h7"/></svg>',
+ star:'<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1L3.2 9.4l6.1-.8z"/></svg>',
+ note:'<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/></svg>',
+ user:'<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',
+ search:'<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+ fork:'<svg width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M17 21V3c-2 1-3 4-3 7 0 2 1 3 3 3"/></svg>'};
+
+/* ===== Dati e salvataggio permanente ===== */
+const KEY='il_mio_ricettario_v1';
+let db={recipes:[],todo:[],notes:[],profile:{name:'',lastBackup:null}};
+let storageMode='memoria';
+function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open('ricettario',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+async function loadDB(){
+ try{const d=await idb();const v=await new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(KEY);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});storageMode='IndexedDB';if(v)db=Object.assign(db,v);return}catch(e){}
+ try{const v=localStorage.getItem(KEY);storageMode='localStorage';if(v)db=Object.assign(db,JSON.parse(v))}catch(e){storageMode='memoria'}
+}
+let st=null;
+function save(){clearTimeout(st);st=setTimeout(async()=>{
+ const s=JSON.parse(JSON.stringify(db));
+ if(storageMode==='IndexedDB'){try{const d=await idb();d.transaction('kv','readwrite').objectStore('kv').put(s,KEY);return}catch(e){}}
+ try{localStorage.setItem(KEY,JSON.stringify(s));storageMode='localStorage'}catch(e){storageMode='memoria'}
+},150)}
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+function ask(msg,fn,ok='Elimina'){window._cb=fn;$('#layer').innerHTML=`<div class="ov"><div class="box"><p style="margin-top:0">${esc(msg)}</p><div class="row" style="justify-content:flex-end"><button class="btn" onclick="$('#layer').innerHTML=''">Annulla</button><button class="btn p" onclick="$('#layer').innerHTML='';_cb()">${ok}</button></div></div></div>`}
+function showImg(i){const s=window._imgs[i];$('#layer').innerHTML=`<div class="ov" onclick="this.parentNode.innerHTML=''" style="padding:8px"><img src="${s}" style="max-width:100%;max-height:100%;border-radius:10px"></div>`}
+window._imgs=[];const reg=s=>{window._imgs.push(s);return window._imgs.length-1};
+
+/* ===== Navigazione ===== */
+let S={view:'home',p:{},stack:[]};
+function go(v,p={}){S.stack.push({view:S.view,p:S.p});S.view=v;S.p=p;render();scrollTo(0,0)}
+function tab(v){S.stack=[];S.view=v;S.p={};render();scrollTo(0,0)}
+function back(){const s=S.stack.pop();if(s){S.view=s.view;S.p=s.p;render()}else tab('home')}
+const hdr=(t,o={})=>`<div class="top">${o.noBack?'':`<button class="ib" onclick="back()" aria-label="Indietro">←</button>`}<h1>${esc(t)}</h1>${o.right||''}</div>`;
+const photo=(src,cls='',style='')=>src?`<div class="ph ${cls}" style="background-image:url('${src}');${style}"></div>`:`<div class="ph ${cls}" style="${style}">${ico.fork}</div>`;
+
+function render(){
+ const v=S.view;let h='';
+ if(v==='home')h=vHome();else if(v==='recipes')h=vRecipes();else if(v==='recipe')h=vRecipe();else if(v==='rform')h=vRForm();
+ else if(v==='lform')h=vLForm();else if(v==='compare')h=vCompare();else if(v==='todo')h=vTodo();else if(v==='tform')h=vTForm();
+ else if(v==='notes')h=vNotes();else if(v==='nform')h=vNForm();else if(v==='profile')h=vProfile();else if(v==='import')h=vImport();
+ const main=['home','recipes','todo','notes','profile'].includes(v)?v:null;
+ const nav=[['home','Home','home'],['recipes','Ricette','book'],['todo','Da provare','star'],['notes','Appunti','note'],['profile','Profilo','user']];
+ $('#app').innerHTML=h+`<nav><div>${nav.map(n=>`<button class="${(S.view===n[0]||(S.tabOf===n[0]))?'on':''}" onclick="tab('${n[0]}')">${ico[n[2]]}${n[1]}</button>`).join('')}</div></nav>`;
+}
+
+/* ===== Elementi ===== */
+function rcard(r){return `<div class="rc" onclick="go('recipe',{id:'${r.id}'})">${photo(r.photo,'','aspect-ratio:4/3')}<button class="heart" onclick="event.stopPropagation();fav('${r.id}')">${r.fav?'♥':'♡'}</button><div class="b"><div class="t">${esc(r.name)}</div><div class="sm">${esc(r.category||'')}${r.date?' · '+fd(r.date):''}</div></div></div>`}
+function fav(id){const r=db.recipes.find(x=>x.id===id);r.fav=!r.fav;save();render()}
+const rname=id=>(db.recipes.find(r=>r.id===id)||{}).name||'';
+function matchR(r,q){q=q.toLowerCase();return !q||[r.name,r.category,r.notes,...(r.ingredients||[]).map(i=>i.name+' '+(i.brand||''))].join(' ').toLowerCase().includes(q)}
+const prioW={Alta:0,Media:1,Bassa:2};
+
+/* ===== HOME ===== */
+function vHome(){
+ const rs=db.recipes,td=db.todo.filter(t=>['Da provare','In programma'].includes(t.status));
+ const rec=[...rs].sort((a,b)=>b.created-a.created).slice(0,6),fv=rs.filter(r=>r.fav).slice(0,6);
+ td.sort((a,b)=>(prioW[a.priority]??1)-(prioW[b.priority]??1));
+ return `<div class="top"><h1 style="font-size:24px">Il mio ricettario</h1></div><main>
+ <div class="search">${ico.search}<input id="hq" placeholder="Cerca ricetta, ingrediente, categoria…" onkeydown="if(event.key==='Enter')hsearch()"></div>
+ <button class="btn p big" onclick="newRecipe()">＋ Aggiungi nuova ricetta</button>
+ <div class="stats"><div class="stat" onclick="tab('recipes')"><b>${rs.length}</b><span class="sm">ricette salvate</span></div><div class="stat" onclick="tab('todo')"><b>${td.length}</b><span class="sm">ricette da provare</span></div></div>
+ ${storageMode==='memoria'?'<div class="warn">⚠ Il salvataggio permanente non è disponibile in questo ambiente: esporta spesso un backup dal Profilo.</div>':''}
+ <h2>Ultime aggiunte</h2>${rec.length?`<div class="grid">${rec.map(rcard).join('')}</div>`:'<div class="empty card">Nessuna ricetta ancora.<br>Aggiungi la prima!</div>'}
+ <h2>Preferite</h2>${fv.length?`<div class="grid">${fv.map(rcard).join('')}</div>`:'<div class="empty card">Tocca il ♡ su una ricetta per trovarla qui.</div>'}
+ <h2>Da realizzare</h2>${td.length?td.slice(0,5).map(todoCard).join(''):'<div class="empty card">Nessuna preparazione in programma.</div>'}
+ <button class="btn" style="width:100%" onclick="newTodo()">＋ Aggiungi a “Da provare”</button></main>`}
+function hsearch(){S.q=$('#hq').value;tab('recipes')}
+/* ===== RICETTE ===== */
+function vRecipes(){
+ const q=S.q||'',c=S.cat||'',f=S.favOnly,so=S.sort||'recent';
+ let l=db.recipes.filter(r=>matchR(r,q)&&(!c||r.category===c)&&(!f||r.fav));
+ l.sort((a,b)=>so==='name'?a.name.localeCompare(b.name):so==='date'?(b.date||'').localeCompare(a.date||''):b.created-a.created);
+ const cats=[...new Set([...CATS,...db.recipes.map(r=>r.category).filter(Boolean)])].filter(x=>db.recipes.some(r=>r.category===x));
+ return hdr('Le mie ricette',{noBack:1,right:`<button class="btn p s" onclick="newRecipe()">＋ Nuova</button>`})+`<main>
+ <div class="search">${ico.search}<input value="${esc(q)}" placeholder="Nome, ingrediente o categoria" oninput="S.q=this.value;clearTimeout(window._t);window._t=setTimeout(()=>{render();const i=document.querySelector('.search input');i.focus();i.setSelectionRange(99,99)},250)"></div>
+ <div class="chips"><span class="chip ${!c?'on':''}" onclick="S.cat='';render()">Tutte</span>${cats.map(x=>`<span class="chip ${c===x?'on':''}" onclick="S.cat='${x}';render()">${x}</span>`).join('')}</div>
+ <div class="row" style="margin-bottom:12px"><span class="chip ${f?'on':''}" onclick="S.favOnly=!S.favOnly;render()">♥ Preferite</span>
+ <select style="width:auto;padding:6px 10px;font-size:14px" onchange="S.sort=this.value;render()"><option value="recent" ${so==='recent'?'selected':''}>Ultime aggiunte</option><option value="date" ${so==='date'?'selected':''}>Data di realizzazione</option><option value="name" ${so==='name'?'selected':''}>Nome A–Z</option></select><span class="sm">${l.length} risultati</span></div>
+ ${l.length?`<div class="grid">${l.map(rcard).join('')}</div>`:'<div class="empty">Nessuna ricetta trovata.</div>'}</main>`}
+
+/* ===== SCHEDA RICETTA ===== */
+function vRecipe(){
+ const r=db.recipes.find(x=>x.id===S.p.id);if(!r){return hdr('Ricetta')+'<main class="empty">Ricetta non trovata</main>'}
+ if(!S.scale||S.scaleId!==r.id){S.scale=parseQty(r.servings)||1;S.scaleId=r.id}
+ const nn=db.notes.filter(n=>n.recipeId===r.id);
+ const logs=[...(r.logs||[])].sort((a,b)=>b.date.localeCompare(a.date));
+ return hdr(r.name,{right:`<button class="ib" onclick="fav('${r.id}')" style="font-size:22px;color:var(--acc)">${r.fav?'♥':'♡'}</button>`})+`<main>
+ ${r.photo?`<div class="hero" onclick="showImg(${reg(r.photo)})">${photo(r.photo,'','height:100%')}</div>`:''}
+ <div style="margin:14px 0 6px">${r.category?`<span class="tag">${esc(r.category)}</span>`:''}${r.difficulty?`<span class="tag">${esc(r.difficulty)}</span>`:''}</div>
+ <div class="card sm" style="color:var(--ink);display:grid;grid-template-columns:1fr 1fr;gap:8px">
+  <div>📅 ${fd(r.date)||'—'}</div><div>🍽 ${esc(r.servings||'—')} ${esc(r.unit||'')}</div>
+  <div>⏱ Prep.: ${mins(r.prep)||'—'}</div><div>🔥 Cottura: ${mins(r.cook)||'—'}</div></div>
+ <div class="row" style="margin-bottom:8px"><button class="btn s" onclick="editRecipe('${r.id}')">✎ Modifica</button><button class="btn s" onclick="dupRecipe('${r.id}')">⧉ Duplica</button><button class="btn s" onclick="printRecipe('${r.id}')">⎙ PDF / Stampa</button><button class="btn s d" onclick="delRecipe('${r.id}')">Elimina</button></div>
+ ${r.source?`<div class="sm">Fonte: ${/^https?:/.test(r.source)?`<a href="${esc(r.source)}" target="_blank" rel="noopener">${esc(r.source)}</a>`:esc(r.source)}</div>`:''}
+ <h2>Ingredienti</h2>
+ <div class="card"><div class="row" style="margin-bottom:8px"><span class="sm">Porzioni desiderate:</span>
+  <button class="btn s" onclick="setScale(${S.scale}-1)">−</button><input type="number" min="0" step="any" value="${S.scale}" style="width:80px" onchange="setScale(this.value)"><button class="btn s" onclick="setScale(${S.scale}+1)">＋</button>
+  ${S.scale!=parseQty(r.servings)?`<button class="btn s" onclick="setScale(${parseQty(r.servings)||1})">Originale</button>`:''}</div>
+ <div id="ings">${ingList(r)}</div></div>
+ <h2>Procedimento</h2><div class="card">${(r.steps||[]).length?r.steps.map((s,i)=>`<div class="step"><div class="num">${i+1}</div><div style="flex:1;min-width:0"><div class="pre">${esc(s.text)}</div>
+  <div style="margin-top:4px">${s.temp?`<span class="tag">🌡 ${esc(s.temp)}</span>`:''}${s.duration?`<span class="tag">⏱ ${esc(s.duration)}</span>`:''}${s.rest?`<span class="tag">💤 Riposo ${esc(s.rest)}</span>`:''}</div>
+  ${s.note?`<div class="sm pre" style="margin-top:4px">📝 ${esc(s.note)}</div>`:''}${s.photo?`<div class="thumbs"><img src="${s.photo}" onclick="showImg(${reg(s.photo)})"></div>`:''}</div></div>`).join(''):'<div class="sm">Nessun passaggio inserito.</div>'}</div>
+ ${r.notes?`<h2>Note</h2><div class="card pre">${esc(r.notes)}</div>`:''}
+ <div class="row" style="justify-content:space-between"><h2>Diario delle preparazioni</h2></div>
+ <button class="btn p big" onclick="newLog('${r.id}')">＋ Registra una nuova preparazione</button>
+ ${logs.length>1?`<button class="btn big" style="margin-top:8px" onclick="go('compare',{id:'${r.id}'})">⇄ Confronta i tentativi</button>`:''}
+ <div style="margin-top:12px">${logs.length?logs.map(l=>logCard(r,l)).join(''):'<div class="empty">Ancora nessuna ripetizione registrata. La ricetta originale resta sempre invariata.</div>'}</div>
+ <div class="row" style="justify-content:space-between"><h2>Appunti collegati</h2><button class="btn s" onclick="newNote('${r.id}')">＋ Appunto</button></div>
+ ${nn.length?nn.map(noteCard).join(''):'<div class="sm">Nessun appunto collegato.</div>'}</main>`}
+function ingList(r){const f=S.scale/(parseQty(r.servings)||S.scale||1);
+ return (r.ingredients||[]).length?r.ingredients.map(i=>{const q=parseQty(i.qty);const qs=isNaN(q)?esc(i.qty||''):fmtQ(q*f);
+ return `<div class="ing"><b>${qs} ${esc(i.unit||'')}</b><div><div>${esc(i.name)}${i.brand?` <span class="sm">· ${esc(i.brand)}</span>`:''}</div>${i.note?`<div class="sm">${esc(i.note)}</div>`:''}</div></div>`}).join(''):'<div class="sm">Nessun ingrediente.</div>'}
+function setScale(v){v=parseFloat(v);if(!(v>0))return;S.scale=v;render()}
+function logCard(r,l){return `<div class="card"><div class="row" style="justify-content:space-between"><b>${fd(l.date)}</b><span class="stars">${'★'.repeat(l.rating||0)}${'☆'.repeat(5-(l.rating||0))}</span></div>
+ ${[['Modifiche alle dosi',l.doses],['Variazioni ingredienti',l.ings],['Temperature usate',l.temps],['Tempi effettivi',l.times],['Problemi',l.problems],['Cosa è venuto bene',l.good],['Da migliorare',l.improve]].filter(x=>x[1]).map(x=>`<div style="margin-top:6px"><span class="sm">${x[0]}</span><div class="pre">${esc(x[1])}</div></div>`).join('')}
+ ${(l.photos||[]).length?`<div class="thumbs">${l.photos.map(p=>`<img src="${p}" onclick="showImg(${reg(p)})">`).join('')}</div>`:''}
+ <div class="row" style="margin-top:8px"><button class="btn s" onclick="editLog('${r.id}','${l.id}')">Modifica</button><button class="btn s d" onclick="delLog('${r.id}','${l.id}')">Elimina</button></div></div>`}
+function delLog(rid,lid){ask('Eliminare questa registrazione?',()=>{const r=db.recipes.find(x=>x.id===rid);r.logs=r.logs.filter(l=>l.id!==lid);save();render()})}
+function delRecipe(id){ask('Eliminare definitivamente questa ricetta e il suo diario?',()=>{db.recipes=db.recipes.filter(r=>r.id!==id);db.notes.forEach(n=>{if(n.recipeId===id)n.recipeId=''});save();tab('recipes');toast('Ricetta eliminata')})}
+function dupRecipe(id){const r=JSON.parse(JSON.stringify(db.recipes.find(x=>x.id===id)));r.id=uid();r.name+=' (copia)';r.logs=[];r.created=Date.now();r.fav=false;db.recipes.push(r);save();toast('Ricetta duplicata');go('recipe',{id:r.id})}
+function vCompare(){const r=db.recipes.find(x=>x.id===S.p.id);const L=[...r.logs].sort((a,b)=>a.date.localeCompare(b.date));
+ const rows=[['Modifiche dosi','doses'],['Variazioni ingredienti','ings'],['Temperature','temps'],['Tempi','times'],['Problemi','problems'],['Venuto bene','good'],['Da migliorare','improve']];
+ return hdr('Confronto tentativi')+`<main><p class="sm">${esc(r.name)} — scorri lateralmente per vedere tutti i tentativi.</p><div class="tbl card" style="padding:0"><table><tr><th></th>${L.map(l=>`<th>${fd(l.date)}<br><span class="stars">${'★'.repeat(l.rating||0)}</span></th>`).join('')}</tr>
+ ${rows.map(x=>`<tr><th>${x[0]}</th>${L.map(l=>`<td class="pre">${esc(l[x[1]]||'—')}</td>`).join('')}</tr>`).join('')}
+ <tr><th>Foto</th>${L.map(l=>`<td>${(l.photos||[]).map(p=>`<img src="${p}" style="width:70px;height:70px;object-fit:cover;border-radius:8px;margin:2px" onclick="showImg(${reg(p)})">`).join('')||'—'}</td>`).join('')}</tr></table></div></main>`}
+
+/* ===== Stampa / PDF ===== */
+function printRecipe(id){const r=db.recipes.find(x=>x.id===id);const sc=S.scaleId===id?S.scale:parseQty(r.servings)||1;const f=sc/(parseQty(r.servings)||sc||1);
+ $('#print').innerHTML=`<h1>${esc(r.name)}</h1><p>${esc(r.category||'')} ${r.date?'· '+fd(r.date):''} · Porzioni: ${fmtQ(sc)} ${esc(r.unit||'')} ${r.prep?'· Prep. '+mins(r.prep):''} ${r.cook?'· Cottura '+mins(r.cook):''} ${r.difficulty?'· '+esc(r.difficulty):''}</p>${r.photo?`<img src="${r.photo}">`:''}
+ <h2>Ingredienti</h2><ul>${(r.ingredients||[]).map(i=>{const q=parseQty(i.qty);return `<li><b>${isNaN(q)?esc(i.qty||''):fmtQ(q*f)} ${esc(i.unit||'')}</b> ${esc(i.name)}${i.brand?' ('+esc(i.brand)+')':''}${i.note?' – '+esc(i.note):''}</li>`}).join('')}</ul>
+ <h2>Procedimento</h2>${(r.steps||[]).map((s,i)=>`<div class="step"><b>${i+1}.</b> <span class="pre">${esc(s.text)}</span><br><i>${[s.temp&&'Temperatura: '+s.temp,s.duration&&'Durata: '+s.duration,s.rest&&'Riposo: '+s.rest].filter(Boolean).map(esc).join(' · ')}</i>${s.note?`<br>Nota: ${esc(s.note)}`:''}${s.photo?`<br><img src="${s.photo}" style="max-height:180px">`:''}</div>`).join('')}
+ ${r.notes?`<h2>Note</h2><p class="pre">${esc(r.notes)}</p>`:''}`;
+ setTimeout(()=>{try{window.print()}catch(e){toast('Stampa non disponibile qui')}},200)}
+
+/* ===== FORM RICETTA ===== */
+let draft=null;
+document.addEventListener('input',e=>{const p=e.target.dataset&&e.target.dataset.p;if(p&&draft)setP(draft,p,e.target.value)});
+const fld=(lab,p,o={})=>{const v=getP(draft,p)??'';const t=o.type||'text';
+ return `<div><label class="l">${lab}</label>${t==='area'?`<textarea data-p="${p}" rows="${o.rows||3}" placeholder="${o.ph||''}">${esc(v)}</textarea>`:`<input data-p="${p}" type="${t}" value="${esc(v)}" ${o.list?`list="${o.list}"`:''} ${o.inputmode?`inputmode="${o.inputmode}"`:''} placeholder="${o.ph||''}">`}</div>`};
+const sel=(lab,p,opts)=>`<div><label class="l">${lab}</label><select data-p="${p}" onchange="setP(draft,'${p}',this.value)">${opts.map(o=>{const[v,t]=Array.isArray(o)?o:[o,o];return `<option value="${esc(v)}" ${getP(draft,p)==v?'selected':''}>${esc(t)}</option>`}).join('')}</select></div>`;
+const dl=`<datalist id="cats">${CATS.map(c=>`<option>${c}</option>`).join('')}</datalist><datalist id="units">${UNITS.map(c=>`<option>${c}</option>`).join('')}</datalist>`;
+function photoBox(p,lab='Fotografia'){const v=getP(draft,p);return `<label class="l">${lab}</label>${v?`<div class="thumbs"><img src="${v}" style="width:120px;height:90px"></div>`:''}<div class="row"><button type="button" class="btn s" onclick="pick('${p}')">${v?'Cambia foto':'📷 Aggiungi foto'}</button>${v?`<button type="button" class="btn s d" onclick="setP(draft,'${p}','');rf()">Rimuovi</button>`:''}</div>`}
+function pick(p,multi){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const m=1100,k=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',.76);if(multi)getP(draft,p).push(u);else setP(draft,p,u);rf()};im.src=rd.result};rd.readAsDataURL(f)};i.click()}
+function rf(){const y=scrollY;render();scrollTo(0,y)}
+const blankR=()=>({id:uid(),name:'',category:'',date:today(),photo:'',servings:'4',unit:'porzioni',prep:'',cook:'',difficulty:'Media',fav:false,source:'',ingredients:[{name:'',qty:'',unit:'g',brand:'',note:''}],steps:[{text:'',temp:'',duration:'',rest:'',photo:'',note:''}],notes:'',logs:[],created:Date.now()});
+function newRecipe(){draft=blankR();draft._new=1;go('rform')}
+function editRecipe(id){draft=JSON.parse(JSON.stringify(db.recipes.find(r=>r.id===id)));go('rform')}
+function vRForm(){const d=draft;
+ return hdr(d._new?'Nuova ricetta':'Modifica ricetta',{right:`<button class="btn p s" onclick="saveRecipe()">Salva</button>`})+`<main>${dl}
+ ${d._new?`<div class="row" style="margin-top:14px"><button class="btn s" onclick="go('import')">⇩ Importa da testo o link</button></div>`:''}
+ <div class="card" style="margin-top:12px">${fld('Nome della ricetta *','name')}
+ <div class="two">${fld('Categoria','category',{list:'cats'})}${fld('Data di realizzazione','date',{type:'date'})}</div>
+ ${photoBox('photo','Fotografia del risultato')}
+ <div class="two">${fld('Porzioni / quantità','servings',{inputmode:'decimal'})}${fld('Unità (es. porzioni, pizze, g)','unit')}</div>
+ <div class="two">${fld('Preparazione (minuti)','prep',{type:'number'})}${fld('Cottura (minuti)','cook',{type:'number'})}</div>
+ <div class="two">${sel('Difficoltà','difficulty',['Facile','Media','Difficile'])}<div><label class="l">Preferita</label><button type="button" class="btn" style="width:100%" onclick="draft.fav=!draft.fav;rf()">${d.fav?'♥ Preferita':'♡ Non preferita'}</button></div></div>
+ ${fld('Fonte / link originale','source')}</div>
+ <h2>Ingredienti</h2>${d.ingredients.map((g,i)=>`<div class="sub"><div class="row" style="justify-content:space-between"><b class="sm">#${i+1}</b><button class="btn s d" onclick="delRow('ingredients',${i})">✕</button></div>
+  ${fld('Ingrediente','ingredients.'+i+'.name')}<div class="two">${fld('Quantità','ingredients.'+i+'.qty',{inputmode:'decimal',ph:'es. 500 o 1/2'})}${fld('Unità','ingredients.'+i+'.unit',{list:'units'})}</div>
+  ${fld('Marca / caratteristiche','ingredients.'+i+'.brand')}${fld('Note','ingredients.'+i+'.note')}</div>`).join('')}
+ <button class="btn" style="width:100%" onclick="addRow('ingredients')">＋ Aggiungi ingrediente</button>
+ <h2>Procedimento</h2><p class="sm" style="margin-top:-4px">Il testo viene salvato esattamente come lo scrivi.</p>
+ ${d.steps.map((s,i)=>`<div class="sub"><div class="row" style="justify-content:space-between"><b>Passaggio ${i+1}</b><span class="row"><button class="btn s" onclick="mvRow(${i},-1)">↑</button><button class="btn s" onclick="mvRow(${i},1)">↓</button><button class="btn s d" onclick="delRow('steps',${i})">✕</button></span></div>
+  ${fld('Descrizione','steps.'+i+'.text',{type:'area',rows:4})}<div class="three">${fld('Temperatura','steps.'+i+'.temp',{ph:'180 °C'})}${fld('Durata','steps.'+i+'.duration',{ph:'20 min'})}${fld('Riposo','steps.'+i+'.rest',{ph:'1 h'})}</div>
+  ${fld('Note','steps.'+i+'.note')}${photoBox('steps.'+i+'.photo','Foto del passaggio')}</div>`).join('')}
+ <button class="btn" style="width:100%" onclick="addRow('steps')">＋ Aggiungi passaggio</button>
+ <h2>Note generali</h2>${fld('','notes',{type:'area',rows:4})}
+ <button class="btn p big" style="margin-top:18px" onclick="saveRecipe()">Salva ricetta</button></main>`}
+function addRow(k){draft[k].push(k==='steps'?{text:'',temp:'',duration:'',rest:'',photo:'',note:''}:{name:'',qty:'',unit:'g',brand:'',note:''});rf()}
+function delRow(k,i){draft[k].splice(i,1);rf()}
+function mvRow(i,d){const a=draft.steps,j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];rf()}
+function saveRecipe(){const d=draft;if(!d.name.trim()){toast('Inserisci il nome della ricetta');return}
+ d.ingredients=d.ingredients.filter(i=>i.name.trim()||i.qty);d.steps=d.steps.filter(s=>s.text.trim()||s.temp||s.duration||s.photo);
+ const isNew=d._new,from=d._fromTodo;delete d._new;delete d._fromTodo;
+ if(isNew)db.recipes.push(d);else db.recipes[db.recipes.findIndex(r=>r.id===d.id)]=d;
+ if(from){const t=db.todo.find(x=>x.id===from);if(t){t.status='Trasformata in ricetta salvata';t.recipeId=d.id}}
+ save();S.scaleId=null;back();if(isNew)go('recipe',{id:d.id});toast('Ricetta salvata ✓')}
+
+/* ===== DIARIO ===== */
+function newLog(rid){draft={_rid:rid,id:uid(),date:today(),doses:'',ings:'',temps:'',times:'',problems:'',good:'',improve:'',photos:[],rating:0};go('lform')}
+function editLog(rid,lid){draft=JSON.parse(JSON.stringify(db.recipes.find(r=>r.id===rid).logs.find(l=>l.id===lid)));draft._rid=rid;draft._edit=1;go('lform')}
+function vLForm(){const r=db.recipes.find(x=>x.id===draft._rid);
+ return hdr('Nuova preparazione',{right:`<button class="btn p s" onclick="saveLog()">Salva</button>`})+`<main><p class="sm">${esc(r.name)} — la ricetta originale non verrà modificata.</p><div class="card">
+ ${fld('Data della preparazione','date',{type:'date'})}${sel('Risultato','rating',[[0,'—'],[1,'★ ☆☆☆☆'],[2,'★★ ☆☆☆'],[3,'★★★ ☆☆'],[4,'★★★★ ☆'],[5,'★★★★★']])}
+ ${fld('Modifiche alle dosi','doses',{type:'area',ph:'es. farina 480 g invece di 500 g'})}${fld('Variazioni degli ingredienti','ings',{type:'area'})}
+ ${fld('Temperature effettivamente usate','temps',{type:'area',ph:'es. forno statico 230 °C'})}${fld('Tempi effettivi','times',{type:'area',ph:'es. lievitazione 8 h, cottura 22 min'})}
+ ${fld('Problemi riscontrati','problems',{type:'area'})}${fld('Cosa è venuto bene','good',{type:'area'})}${fld('Cosa migliorare la prossima volta','improve',{type:'area'})}
+ <label class="l">Fotografie del risultato</label><div class="thumbs">${draft.photos.map((p,i)=>`<div style="position:relative"><img src="${p}"><button class="heart" style="width:24px;height:24px;font-size:12px" onclick="draft.photos.splice(${i},1);rf()">✕</button></div>`).join('')}</div>
+ <button class="btn s" onclick="pick('photos',true)">📷 Aggiungi foto</button></div>
+ <button class="btn p big" onclick="saveLog()">Salva preparazione</button></main>`}
+function saveLog(){const rid=draft._rid,e=draft._edit;const l={...draft};delete l._rid;delete l._edit;l.rating=+l.rating||0;const r=db.recipes.find(x=>x.id===rid);r.logs=r.logs||[];
+ if(e)r.logs[r.logs.findIndex(x=>x.id===l.id)]=l;else r.logs.push(l);save();back();toast('Preparazione registrata ✓')}
+
+/* ===== DA PROVARE ===== */
+const STAT=['Da provare','In programma','Provata','Trasformata in ricetta salvata'];
+function todoCard(t){return `<div class="card" style="display:flex;gap:12px;cursor:pointer" onclick="editTodo('${t.id}')">${photo(t.photo,'','width:72px;height:72px;border-radius:12px;flex:none')}<div style="min-width:0;flex:1"><div style="font-weight:600">${esc(t.name)}</div>
+ <div class="sm">${esc(t.category||'')}${t.interest?' · '+'★'.repeat(t.interest):''}</div><div style="margin-top:4px"><span class="tag">${esc(t.status)}</span><span class="tag">Priorità ${esc((t.priority||'Media').toLowerCase())}</span></div></div></div>`}
+function vTodo(){const f=S.tf||'';let l=db.todo.filter(t=>!f||t.status===f).sort((a,b)=>(prioW[a.priority]??1)-(prioW[b.priority]??1)||b.created-a.created);
+ return hdr('Da provare',{noBack:1,right:`<button class="btn p s" onclick="newTodo()">＋ Aggiungi</button>`})+`<main><div class="chips" style="margin-top:12px"><span class="chip ${!f?'on':''}" onclick="S.tf='';render()">Tutte</span>${STAT.map(s=>`<span class="chip ${f===s?'on':''}" onclick="S.tf='${s}';render()">${s.replace(' in ricetta salvata','')}</span>`).join('')}</div>
+ ${l.length?l.map(todoCard).join(''):'<div class="empty">Nessun elemento. Aggiungi le preparazioni che vuoi realizzare.</div>'}</main>`}
+function newTodo(){draft={_new:1,id:uid(),name:'',category:'',photo:'',link:'',shop:'',notes:'',interest:'3',priority:'Media',status:'Da provare',recipeId:'',created:Date.now()};go('tform')}
+function editTodo(id){draft=JSON.parse(JSON.stringify(db.todo.find(t=>t.id===id)));go('tform')}
+function vTForm(){const d=draft;
+ return hdr(d._new?'Nuova da provare':'Da provare',{right:`<button class="btn p s" onclick="saveTodo()">Salva</button>`})+`<main>${dl}<div class="card" style="margin-top:12px">${fld('Nome della ricetta *','name')}${fld('Categoria','category',{list:'cats'})}${photoBox('photo','Fotografia di riferimento')}${fld('Link alla ricetta originale','link',{type:'url',ph:'https://…'})}
+ ${fld('Ingredienti da acquistare (uno per riga)','shop',{type:'area',rows:4,ph:'500 g farina 00\n2 uova'})}${fld('Note personali','notes',{type:'area'})}
+ <div class="two">${sel('Livello di interesse','interest',[[1,'★'],[2,'★★'],[3,'★★★'],[4,'★★★★'],[5,'★★★★★']])}${sel('Priorità','priority',['Alta','Media','Bassa'])}</div>${sel('Stato','status',STAT)}</div>
+ ${d.link?`<a class="btn" style="display:block;text-align:center;margin-bottom:10px;text-decoration:none" href="${esc(d.link)}" target="_blank" rel="noopener">Apri la ricetta originale ↗</a>`:''}
+ ${d.recipeId&&db.recipes.some(r=>r.id===d.recipeId)?`<button class="btn big" onclick="go('recipe',{id:'${d.recipeId}'})">Vai alla ricetta salvata</button>`:(d._new?'':`<button class="btn p big" onclick="todoToRecipe()">➜ Trasforma in ricetta salvata</button>`)}
+ <button class="btn p big" style="margin-top:10px" onclick="saveTodo()">Salva</button>
+ ${d._new?'':`<button class="btn d big" style="margin-top:10px" onclick="ask('Eliminare questo elemento?',()=>{db.todo=db.todo.filter(t=>t.id!==draft.id);save();back();toast('Eliminato')})">Elimina</button>`}</main>`}
+function saveTodo(){const d=draft;if(!d.name.trim()){toast('Inserisci il nome');return}d.interest=+d.interest;const n=d._new;delete d._new;if(n)db.todo.push(d);else db.todo[db.todo.findIndex(t=>t.id===d.id)]=d;save();back();toast('Salvato ✓')}
+function parseIngLine(l){l=l.trim().replace(/^[-•*·]\s*/,'');if(!l)return null;
+ const m=l.match(/^(\d+(?:\s+\d+\/\d+|[.,]\d+|\/\d+)?)\s*(kg|gr|g|mg|ml|cl|dl|l|cucchiaini|cucchiaino|cucchiai|cucchiaio|pezzi|pezzo|bustine|bustina|spicchi|spicchio|pizzico|noci|rametti)?\b\.?\s*(?:di\s+|d')?(.+)$/i);
+ if(m){let u=(m[2]||'').toLowerCase();if(u==='gr')u='g';if(u==='cucchiaino')u='cucchiaini';if(u==='cucchiaio')u='cucchiai';if(u==='pezzo')u='pezzi';if(!u)u='pezzi';return{name:m[3].trim(),qty:m[1].replace('.',','),unit:u,brand:'',note:''}}
+ const q=l.match(/^(.+?)\s+(q\.?b\.?)$/i);if(q)return{name:q[1],qty:'',unit:'q.b.',brand:'',note:''};return{name:l,qty:'',unit:'',brand:'',note:''}}
+function todoToRecipe(){const t=draft;saveTodoSilent();const r=blankR();r._new=1;r._fromTodo=t.id;r.name=t.name;r.category=t.category;r.photo=t.photo;r.source=t.link;r.notes=t.notes;
+ const ing=(t.shop||'').split('\n').map(parseIngLine).filter(Boolean);if(ing.length)r.ingredients=ing;draft=r;S.stack.pop();go('rform');toast('Dati trasferiti: completa e salva')}
+function saveTodoSilent(){const d=draft;if(!d.name.trim())d.name='Senza nome';d.interest=+d.interest;const n=d._new;delete d._new;if(n)db.todo.push(d);else db.todo[db.todo.findIndex(t=>t.id===d.id)]=d;save()}
+
+/* ===== IMPORTAZIONE ===== */
+function vImport(){return hdr('Importa ricetta')+`<main><p class="sm" style="margin-top:14px">Incolla il testo di una ricetta o un link. L'app compila i campi; potrai sempre correggere tutto a mano prima di salvare.</p>
+ <div class="card"><label class="l">Link</label><input id="iu" type="url" placeholder="https://…"><button class="btn big" style="margin-top:8px" onclick="importUrl()">Leggi dal link</button></div>
+ <div class="card"><label class="l">Testo copiato</label><textarea id="it" rows="12" placeholder="Titolo\nIngredienti\n500 g farina\n…\nProcedimento\n1. …"></textarea><button class="btn p big" style="margin-top:8px" onclick="importText()">Importa dal testo</button></div></main>`}
+function parseText(t){const L=t.split(/\r?\n/).map(x=>x.trim());const ne=L.filter(Boolean);const title=ne[0]||'';
+ const hI=L.findIndex(x=>/^ingredienti\b/i.test(x)),hP=L.findIndex(x=>/^(procedimento|preparazione|istruzioni|metodo|come si prepara)\b/i.test(x));
+ let ing=[],steps=[];
+ if(hI>=0){const end=hP>hI?hP:L.length;ing=L.slice(hI+1,end).map(parseIngLine).filter(Boolean)}
+ if(hP>=0){const end=hI>hP?hI:L.length;steps=L.slice(hP+1,end).filter(Boolean).map(x=>x.replace(/^\d+\s*[.)\-:]\s*/,''))}
+ if(hI<0&&hP<0){const rest=L.slice(L.indexOf(title)+1).filter(Boolean);rest.forEach(x=>/^[-•*]?\s*\d+[\d.,/\s]*(kg|g|gr|ml|l|cl)?\b/i.test(x)&&x.length<60?ing.push(parseIngLine(x)):steps.push(x.replace(/^\d+\s*[.)\-:]\s*/,'')))}
+ const por=t.match(/(?:porzioni|dosi per|per)\s*:?\s*(\d+)/i);
+ return{name:title.replace(/^#+\s*/,''),ing,steps,servings:por?por[1]:''}}
+function fillDraft(o,src){const r=blankR();r._new=1;r.name=o.name||'';r.source=src||'';if(o.servings)r.servings=o.servings;if(o.ing&&o.ing.length)r.ingredients=o.ing;
+ if(o.steps&&o.steps.length)r.steps=o.steps.map(x=>({text:x,temp:((x.match(/(\d{2,3})\s*°\s*C?/)||[])[1]||'')&&(x.match(/(\d{2,3})\s*°\s*C?/)[1]+' °C'),duration:'',rest:'',photo:'',note:''}));
+ if(o.prep)r.prep=o.prep;if(o.cook)r.cook=o.cook;draft=r;S.stack.pop();go('rform');toast('Importata: controlla e correggi i campi')}
+function importText(){const t=$('#it').value;if(!t.trim()){toast('Incolla prima un testo');return}fillDraft(parseText(t),'')}
+const isoMin=s=>{const m=String(s||'').match(/PT(?:(\d+)H)?(?:(\d+)M)?/);return m?((+m[1]||0)*60+(+m[2]||0))||'':''};
+async function importUrl(){const u=$('#iu').value.trim();if(!/^https?:\/\//.test(u)){toast('Inserisci un link valido');return}
+ toast('Lettura in corso…');
+ try{const res=await fetch(u);const html=await res.text();const doc=new DOMParser().parseFromString(html,'text/html');let rec=null;
+  const walk=x=>{if(!x||rec)return;if(Array.isArray(x))return x.forEach(walk);if(typeof x==='object'){const t=[].concat(x['@type']||[]);if(t.includes('Recipe')){rec=x;return}walk(x['@graph'])}};
+  doc.querySelectorAll('script[type="application/ld+json"]').forEach(s=>{try{walk(JSON.parse(s.textContent))}catch(e){}});
+  if(!rec)throw 0;
+  const ins=[].concat(rec.recipeInstructions||[]).flatMap(x=>typeof x==='string'?x.split(/\n/):x.itemListElement?x.itemListElement.map(y=>y.text):[x.text]).filter(Boolean);
+  fillDraft({name:rec.name,ing:(rec.recipeIngredient||[]).map(parseIngLine).filter(Boolean),steps:ins,servings:String([].concat(rec.recipeYield||'')[0]||'').replace(/\D+.*/,''),prep:isoMin(rec.prepTime),cook:isoMin(rec.cookTime)},u)}
+ catch(e){draft=blankR();draft._new=1;draft.source=u;S.stack.pop();go('rform');toast('Non riesco a leggere il sito da qui: link salvato come fonte. Incolla il testo per importare.')}}
+
+/* ===== APPUNTI ===== */
+function noteCard(n){return `<div class="card" style="cursor:pointer" onclick="editNote('${n.id}')"><div class="row" style="justify-content:space-between"><b>${esc(n.title)}</b>${n.tag?`<span class="tag">${esc(n.tag)}</span>`:''}</div><div class="pre sm" style="color:var(--ink);margin-top:4px;max-height:96px;overflow:hidden">${esc(n.text)}</div>${n.recipeId&&rname(n.recipeId)?`<div class="sm" style="margin-top:6px">🔗 ${esc(rname(n.recipeId))}</div>`:''}</div>`}
+function vNotes(){const q=(S.nq||'').toLowerCase(),tg=S.nt||'';const l=db.notes.filter(n=>(!tg||n.tag===tg)&&(!q||(n.title+n.text).toLowerCase().includes(q))).sort((a,b)=>b.created-a.created);
+ return hdr('Note e appunti',{noBack:1,right:`<button class="btn p s" onclick="newNote()">＋ Nuovo</button>`})+`<main><div class="search">${ico.search}<input value="${esc(S.nq||'')}" placeholder="Cerca negli appunti" oninput="S.nq=this.value;clearTimeout(window._t);window._t=setTimeout(()=>{render();const i=document.querySelector('.search input');i.focus();i.setSelectionRange(99,99)},250)"></div>
+ <div class="chips"><span class="chip ${!tg?'on':''}" onclick="S.nt='';render()">Tutti</span>${TAGS.map(x=>`<span class="chip ${tg===x?'on':''}" onclick="S.nt='${x}';render()">${x}</span>`).join('')}</div>
+ ${l.length?l.map(noteCard).join(''):'<div class="empty">Nessun appunto. Segna tecniche, temperature, marche e trucchi.</div>'}</main>`}
+function newNote(rid=''){draft={_new:1,id:uid(),title:'',text:'',tag:'Tecniche',recipeId:rid,created:Date.now()};go('nform')}
+function editNote(id){draft=JSON.parse(JSON.stringify(db.notes.find(n=>n.id===id)));go('nform')}
+function vNForm(){return hdr(draft._new?'Nuovo appunto':'Appunto',{right:`<button class="btn p s" onclick="saveNote()">Salva</button>`})+`<main><div class="card" style="margin-top:12px">${fld('Titolo','title')}${sel('Tipo','tag',TAGS)}${fld('Testo','text',{type:'area',rows:9})}
+ ${sel('Collega a una ricetta (facoltativo)','recipeId',[['','— Nessuna —'],...db.recipes.map(r=>[r.id,r.name])])}</div><button class="btn p big" onclick="saveNote()">Salva</button>
+ ${draft._new?'':`<button class="btn d big" style="margin-top:10px" onclick="ask('Eliminare questo appunto?',()=>{db.notes=db.notes.filter(n=>n.id!==draft.id);save();back()})">Elimina</button>`}</main>`}
+function saveNote(){const d=draft;if(!d.title.trim()&&!d.text.trim()){toast('Scrivi qualcosa');return}if(!d.title.trim())d.title=d.text.slice(0,30);const n=d._new;delete d._new;if(n)db.notes.push(d);else db.notes[db.notes.findIndex(x=>x.id===d.id)]=d;save();back();toast('Appunto salvato ✓')}
+
+/* ===== PROFILO / BACKUP ===== */
+function vProfile(){const p=db.profile,ph=db.recipes.length+db.recipes.reduce((a,r)=>a+(r.logs||[]).length,0);const size=Math.round(JSON.stringify(db).length/1024);
+ const days=p.lastBackup?Math.floor((Date.now()-p.lastBackup)/864e5):null;
+ return hdr('Profilo',{noBack:1})+`<main><div class="card" style="margin-top:14px"><label class="l" style="margin-top:0">Il tuo nome</label><input value="${esc(p.name)}" placeholder="Es. Maria" onchange="db.profile.name=this.value;save()">
+ <div class="stats" style="margin-bottom:0"><div class="stat"><b>${db.recipes.length}</b><span class="sm">ricette</span></div><div class="stat"><b>${db.recipes.reduce((a,r)=>a+(r.logs||[]).length,0)}</b><span class="sm">preparazioni registrate</span></div></div></div>
+ <h2>Backup e sincronizzazione</h2>
+ ${days===null||days>14?`<div class="warn">⚠ ${days===null?'Non hai ancora fatto un backup.':'Ultimo backup '+days+' giorni fa.'} Salva una copia dei tuoi dati.</div>`:`<div class="sm" style="margin-bottom:8px">Ultimo backup: ${new Date(p.lastBackup).toLocaleString('it-IT')}</div>`}
+ <div class="card"><button class="btn p big" onclick="backup()">⇧ Scarica backup completo (.json)</button>
+ <button class="btn big" style="margin-top:8px" onclick="shareBackup()">Condividi / salva su cloud</button>
+ <button class="btn big" style="margin-top:8px" onclick="restore()">⇩ Ripristina da un backup</button>
+ <p class="sm">Il backup contiene ricette, foto, diario, appunti e lista “Da provare”. Per sincronizzare più dispositivi: esporta il file, salvalo in iCloud / Google Drive / Dropbox e importalo sull'altro dispositivo.</p></div>
+ <div class="card sm">Archiviazione: <b>${storageMode}</b> · Dati: ${size>1024?(size/1024).toFixed(1)+' MB':size+' KB'} · ${ph} elementi<br>I dati restano salvati sul dispositivo anche chiudendo l'app.</div>
+ <button class="btn d" style="width:100%" onclick="ask('Cancellare TUTTI i dati? Operazione irreversibile: scarica prima un backup.',()=>{db={recipes:[],todo:[],notes:[],profile:{name:'',lastBackup:null}};save();tab('home')},'Cancella tutto')">Cancella tutti i dati</button></main>`}
+function blobBackup(){return new Blob([JSON.stringify({app:'il-mio-ricettario',version:1,exported:new Date().toISOString(),data:db})],{type:'application/json'})}
+function backup(){const b=blobBackup(),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ricettario-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();db.profile.lastBackup=Date.now();save();toast('Backup scaricato ✓');render()}
+async function shareBackup(){const f=new File([blobBackup()],'ricettario-backup-'+today()+'.json',{type:'application/json'});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Backup Il mio ricettario'});db.profile.lastBackup=Date.now();save();render()}else{backup()}}catch(e){}}
+function restore(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=()=>{const rd=new FileReader();rd.onload=()=>{try{const j=JSON.parse(rd.result),d=j.data||j;if(!Array.isArray(d.recipes))throw 0;ask('Sostituire i dati attuali con quelli del backup ('+d.recipes.length+' ricette)?',()=>{db=Object.assign({recipes:[],todo:[],notes:[],profile:{name:'',lastBackup:null}},d);save();tab('home');toast('Backup ripristinato ✓')},'Ripristina')}catch(e){toast('File di backup non valido')}};rd.readAsText(i.files[0])};i.click()}
+
+/* ===== Avvio ===== */
+loadDB().then(()=>{render()});
+render();
+</script>
+</body>
+</html>
